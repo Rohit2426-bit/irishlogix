@@ -62,7 +62,6 @@ def oracle_delays(cons) -> Delays:
     return Delays((cons["true_unload_hours"] + cons["true_clearance_hours"]).to_numpy(), base, np.ones(len(cons)))
 
 
-# ------------------------------------------------------------------ FIFO (no optimisation)
 def fifo_plan(cons) -> Plan:
     c = as_dict(cons)
     order = np.argsort(c["vessel_hour"])
@@ -77,7 +76,6 @@ def fifo_plan(cons) -> Plan:
     return Plan(trucks, route_idx, target)
 
 
-# ------------------------------------------------------------------ NSGA-II optimiser
 def decode(x: np.ndarray, n: int, n_opts: List[int]) -> Plan:
     truck = np.minimum((x[:n] * A.FLEET_SIZE).astype(int), A.FLEET_SIZE - 1)
     prio = x[n:2 * n]

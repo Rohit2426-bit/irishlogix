@@ -29,7 +29,6 @@ NEXT_COLS = ["is_dublin", "scheduled_arrivals", "arrivals_vs_28d", "is_holiday",
              "month_sin", "month_cos"] + [f"dow_{k}" for k in range(7)]
 
 
-# ------------------------------------------------------------------ data for the LSTM
 def sequence_data(port_days: pd.DataFrame, feat: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray]:
     """
     For every row of the C1 feature table, the previous SEQ_LEN days at that port (sequence)
@@ -143,7 +142,6 @@ def lstm_test(port_days: pd.DataFrame, sets: Dict[str, pd.DataFrame], seeds=rang
     return pd.DataFrame(rows), probas
 
 
-# ------------------------------------------------------------------ MLPs (tabular)
 def mlp_classifier(seed: int = 42):
     return make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(64, 32), alpha=1e-3, max_iter=500,
                                                          early_stopping=True, random_state=seed))
@@ -165,7 +163,6 @@ def mlp_c1_test(sets: Dict[str, pd.DataFrame], seeds=range(5)) -> Tuple[pd.DataF
     return pd.DataFrame(rows), probas
 
 
-# ------------------------------------------------------------------ per-class report
 def class_report(name: str, y: np.ndarray, proba: np.ndarray) -> pd.DataFrame:
     """Precision, recall and F1 for each congestion class."""
     pred = proba.argmax(axis=1)

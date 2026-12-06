@@ -33,14 +33,12 @@ def main():
     out = Path("results/neural")
     out.mkdir(parents=True, exist_ok=True)
 
-    # ---------------------------------------------------------------- C1
     port_days = pd.read_csv("data/world/port_days.csv", parse_dates=["date"])
     sets = c1.split(c1.build_features(port_days))
     test, trval = sets["test"], pd.concat([sets["train"], sets["valid"]])
     y = test["y"].to_numpy()
     best = json.load(open("results/c1/best_params.json"))
 
-    # one probability matrix per run; XGBoost and the simple methods are deterministic (one run)
     runs, secs = {}, {}
     t0 = time.time()
     runs["XGBoost"] = [c1.fit_final(sets, best).predict_proba(test[c1.FEATURES])]
@@ -55,7 +53,6 @@ def main():
     pd.concat([lstm_seeds.assign(model="LSTM (28-day sequence)"), mlp_seeds.assign(model="MLP")]).to_csv(
         out / "c1_neural_seeds.csv", index=False)
 
-    # metrics are the mean over runs (5 seeds for the neural networks)
     rows, reports = [], []
     for name, ps in runs.items():
         m = pd.DataFrame([c1.evaluate(y, p) for p in ps])
@@ -73,7 +70,6 @@ def main():
     print(comp.to_string(index=False))
     print(report.to_string(index=False))
 
-    # bootstrap over test days: macro-F1 difference against XGBoost (mean over the runs of each model)
     from sklearn.metrics import f1_score
     rng = np.random.default_rng(0)
     preds = {k: [p.argmax(1) for p in v] for k, v in runs.items()}
@@ -91,7 +87,6 @@ def main():
     boot.to_csv(out / "c1_bootstrap.csv", index=False)
     print(boot.to_string(index=False))
 
-    # ---------------------------------------------------------------- C2
     history = pd.read_csv("data/world/customs_history.csv", parse_dates=["date"])
     s2 = c2.split(history)
     trval2 = pd.concat([s2["train"], s2["valid"]])

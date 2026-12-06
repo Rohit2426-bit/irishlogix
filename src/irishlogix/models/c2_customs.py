@@ -60,7 +60,7 @@ class C2Model:
 
     def predict(self, df: pd.DataFrame) -> pd.DataFrame:
         X = prepare(df)[FEATURES] if "is_agrifood" not in df.columns else df[FEATURES]
-        q = np.sort(self.quant.predict(X), axis=1)          # enforce non-crossing quantiles
+        q = np.sort(self.quant.predict(X), axis=1)
         return pd.DataFrame({"pred_mean": self.point.predict(X).clip(min=0),
                              "pred_q10": q[:, 0].clip(min=0), "pred_q50": q[:, 1].clip(min=0),
                              "pred_q90": q[:, 2].clip(min=0)}, index=df.index)

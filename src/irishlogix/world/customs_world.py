@@ -95,6 +95,6 @@ def day_instance(port_days: pd.DataFrame, day: pd.Timestamp, seed: int,
         f["true_congestion_class"] = today.loc[port, "congestion_class"]
         f["true_unload_hours"] = rng.lognormal(np.log(A.UNLOAD_MEDIAN_HOURS[port]), A.UNLOAD_SPREAD)
         f = pd.concat([f, true_clearance(rng, f, f["true_congestion_class"], check_scale)], axis=1)
-        f["queue_draw"] = rng.random()   # uniform draw mapped to the realised gate queue
+        f["queue_draw"] = rng.random()
         rows.append(f)
     return pd.concat(rows, ignore_index=True).rename(columns={"clearance_hours": "true_clearance_hours"})

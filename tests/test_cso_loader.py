@@ -22,7 +22,6 @@ def test_port_activity_matrix_has_plausible_values():
     for col in ["vessel_arrivals", "roro_loaded_units", "gb_share"]:
         assert col in m.columns
     dublin = m[(m["port"] == "Dublin") & (m["year"] >= 2023)]
-    # Dublin handles roughly 1,500 to 2,000 vessel arrivals and 150k to 260k loaded Ro-Ro units per quarter.
     assert dublin["vessel_arrivals"].dropna().between(1000, 2500).all()
     assert dublin["roro_loaded_units"].between(150_000, 260_000).all()
     assert m["gb_share"].dropna().between(0, 1).all()

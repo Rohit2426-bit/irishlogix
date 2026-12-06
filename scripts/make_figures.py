@@ -118,7 +118,6 @@ def benchmark_figures():
         ax.text(48, ax.get_ylim()[1] * 0.92, "studied ETS2 range", fontsize=8)
     save(fig, "fig_carbon_threshold.png")
 
-    # Value of information: cost difference against the average-delay planner, 4 and 3 trucks.
     rows = []
     t4 = pd.read_csv("results/benchmark/paired_tests.csv")
     t3 = pd.read_csv("results/scenarios/fleet3_paired_tests.csv")

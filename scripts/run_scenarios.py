@@ -32,7 +32,6 @@ def main():
     ctx = B.load_context()
     days = B.test_days(ctx, n=100)
 
-    # 2. Carbon price threshold with the standard 4-truck fleet.
     rows = []
     for k, day in enumerate(days):
         cons = day_instance(ctx.port_days, day, seed=1000 + k)
@@ -48,7 +47,6 @@ def main():
     carbon.to_csv(out / "carbon_threshold.csv", index=False)
     print(carbon.groupby("ets2_price")[["co2_kg", "km", "cost_ex_carbon", "eco_share", "front_size"]].mean().round(2))
 
-    # 1. Tight fleet of 3 trucks.
     A.FLEET_SIZE = 3
     rows = []
     for k, day in enumerate(days):

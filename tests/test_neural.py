@@ -29,6 +29,5 @@ def test_sequence_ends_the_day_before(data):
     row = feat.iloc[50]
     d = port_days[port_days["port"] == row["port"]].sort_values("date").reset_index(drop=True)
     i = d.index[d["date"] == row["date"]][0]
-    # the last step of the sequence is the previous day, never the target day
     assert np.isclose(seq[50, -1, 0], d.loc[i - 1, "congestion_index"])
     assert np.isclose(seq[50, 0, 0], d.loc[i - neural.SEQ_LEN, "congestion_index"])

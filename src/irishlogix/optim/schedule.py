@@ -19,7 +19,7 @@ from .routes import fastest, route_options
 VEH = VehicleParameters()
 RULES = RegulationEC561Rules()
 DIESEL_EUR_PER_L = 1.75
-MAX_DUTY_HOURS = 13.0                 # 24 h minus the 11 h regular daily rest
+MAX_DUTY_HOURS = 13.0
 VIOLATION_PENALTY_EUR_PER_HOUR = 1000.0
 
 
@@ -31,16 +31,16 @@ def queue_factor(offset_hours: float) -> float:
 @dataclass
 class Delays:
     """Delay information for each consignment (estimates when planning, truth when executing)."""
-    ready_after_vessel: np.ndarray   # hours from vessel arrival until the trailer is released
-    queue_base: np.ndarray           # mean gate queue before the discharge-peak factor (hours)
-    queue_noise: np.ndarray          # multiplier: 1 when planning, realised lognormal draw when executing
+    ready_after_vessel: np.ndarray
+    queue_base: np.ndarray
+    queue_noise: np.ndarray
 
 
 @dataclass
 class Plan:
-    trucks: List[List[int]]                 # consignment indices in visiting order, per truck
-    route_idx: Dict[int, int]               # chosen laden route option per consignment
-    target_arrival: Dict[int, float]        # planned port arrival time (hour of day)
+    trucks: List[List[int]]
+    route_idx: Dict[int, int]
+    target_arrival: Dict[int, float]
 
 
 def simulate(plan: Plan, cons: dict, delays: Delays, set_targets: bool) -> dict:
@@ -70,7 +70,6 @@ def simulate(plan: Plan, cons: dict, delays: Delays, set_targets: bool) -> dict:
             leave_prev = arrive - empty.hours
             if start is None:
                 start = leave_prev
-            # Break before the empty leg if needed (EC 561/2006: 45 min after 4.5 h of driving).
             if drive_since_break + empty.hours > RULES.max_continuous_driving_hours:
                 arrive += RULES.mandatory_break_duration_hours
                 drive_since_break, breaks = 0.0, breaks + 1

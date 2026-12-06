@@ -21,7 +21,6 @@ logger = logging.getLogger(__name__)
 
 CSO_API_BASE_URL = "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset"
 
-# CSO port traffic tables used here (all quarterly).
 CSO_TABLES = {
     "TBQ01": "Vessel arrivals and gross tonnage by port",
     "TBQ03": "Ro-Ro passenger and freight vehicles/trailers handled by port and direction",
@@ -30,13 +29,11 @@ CSO_TABLES = {
     "TBQ07": "Goods handled by port and region of trade, 2020 onwards",
 }
 
-# Statistic codes used in this project.
-ARRIVALS = "TBQ01C01"            # Arrivals (number of vessels)
-RORO_LOADED_UNITS = "TBQ03C05"   # Loaded freight vehicles/trailers handled (number)
-RORO_EMPTY_UNITS = "TBQ03C07"    # Empty freight vehicles/trailers handled (number)
-LOLO_TOTAL_UNITS = "TBQ04C01"    # Total container units (number)
+ARRIVALS = "TBQ01C01"
+RORO_LOADED_UNITS = "TBQ03C05"
+RORO_EMPTY_UNITS = "TBQ03C07"
+LOLO_TOTAL_UNITS = "TBQ04C01"
 
-# Ro-Ro freight ports in scope (Dublin and Rosslare carry about 98% of loaded Ro-Ro units).
 RORO_PORTS = ["Dublin", "Rosslare"]
 STUDY_PORTS = ["Dublin", "Rosslare", "Cork"]
 
@@ -96,7 +93,6 @@ class CSODataLoader:
             df["value"] = pd.to_numeric(df["value"].astype(str).str.replace(",", ""), errors="coerce")
         return df
 
-    # ------------------------------------------------------------------ single tables
     def get_port_arrivals(self, force_download: bool = False) -> pd.DataFrame:
         """TBQ01 vessel arrivals (count only, not gross tonnage) for the main ports."""
         df = self.load_table_df("TBQ01", force_download=force_download)
@@ -131,7 +127,6 @@ class CSODataLoader:
         both = pd.concat([old[cols], new[cols]], ignore_index=True)
         return both[both["port"].isin(STUDY_PORTS + ["All Main Irish Ports"])].copy()
 
-    # ------------------------------------------------------------------ combined matrix
     def build_port_activity_matrix(self) -> pd.DataFrame:
         """
         Quarterly matrix for Dublin, Rosslare and Cork: vessel arrivals, loaded and empty Ro-Ro

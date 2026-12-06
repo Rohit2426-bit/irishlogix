@@ -54,7 +54,7 @@ def simulated_annealing(c, d, n_opts, seed, evals=BUDGET):
     x = rng.random(m)
     fx = objective(x, c, d, n_opts)
     best = fx
-    t0, t1 = 50.0, 0.5            # temperature in EUR, from start to end
+    t0, t1 = 50.0, 0.5
     for k in range(1, evals):
         frac = k / evals
         temp = t0 * (t1 / t0) ** frac

@@ -46,7 +46,7 @@ def irish_public_holidays(year: int) -> set:
     days = {date(year, 1, 1), date(year, 3, 17), date(year, 12, 25), date(year, 12, 26),
             easter_sunday(year) + timedelta(days=1), first_monday(year, 5), first_monday(year, 6),
             first_monday(year, 8), last_monday(year, 10)}
-    if year >= 2023:  # St Brigid's Day: first Monday in February (or 1 Feb when it is a Friday)
+    if year >= 2023:
         feb1 = date(year, 2, 1)
         days.add(feb1 if feb1.weekday() == 4 else first_monday(year, 2))
     return days
@@ -78,7 +78,6 @@ def simulate_port_days(activity: pd.DataFrame, seed: int = 2026) -> pd.DataFrame
     frames = []
     for port in A.PORTS:
         q = activity[activity["port"] == port].set_index("quarter")
-        # Carry the last published quarter forward where a series has not been released yet.
         q = q[["vessel_arrivals", "roro_loaded_units", "gb_share"]].sort_index().ffill()
         df = cal.copy()
         df["port"] = port
@@ -99,7 +98,7 @@ def simulate_port_days(activity: pd.DataFrame, seed: int = 2026) -> pd.DataFrame
         df["disruption"] = rng.random(len(df)) < p_dis
         hit = rng.random(len(df)) < A.WARNING_HIT_RATE
         false_alarm = rng.random(len(df)) < A.WARNING_FALSE_ALARM
-        df["disruption_warning"] = np.where(df["disruption"], hit, false_alarm)  # issued the evening before
+        df["disruption_warning"] = np.where(df["disruption"], hit, false_alarm)
 
         shocks = np.zeros(len(df))
         eps = rng.normal(0, A.SHOCK_SD, len(df))

@@ -140,7 +140,6 @@ def shap_importance(model: XGBClassifier, X: pd.DataFrame) -> pd.Series:
     import shap
     values = shap.TreeExplainer(model).shap_values(X)
     arr = np.abs(np.asarray(values))
-    # shap returns (n, features, classes) for multiclass XGBoost; average over rows and classes.
     if arr.ndim == 3 and arr.shape[1] == X.shape[1]:
         imp = arr.mean(axis=(0, 2))
     else:

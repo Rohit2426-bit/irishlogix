@@ -44,11 +44,9 @@ class BaselineFIFODispatcher:
         Returns:
             One row per load.
         """
-        # Rough port shares from the CSO Ro-Ro figures: Dublin 70%, Rosslare 20%, Cork 10%
         ports = ["PORT_DUBLIN", "PORT_ROSSLARE", "PORT_CORK"]
         port_probs = [0.70, 0.20, 0.10]
 
-        # Inland destinations
         destinations = [
             "HUB_DUBLIN_M50", "HUB_ATHLONE", "HUB_LIMERICK",
             "HUB_GALWAY", "HUB_WATERFORD_INLAND", "HUB_DUNDALK"
@@ -61,14 +59,12 @@ class BaselineFIFODispatcher:
         for i in range(1, num_consignments + 1):
             origin_port = self.rng.choice(ports, p=port_probs)
 
-            # The destination must be a different node from the port
             valid_dests = [d for d in destinations if d != origin_port]
             dest = self.rng.choice(valid_dests)
 
             is_gb_origin = bool(self.rng.random() < gb_trade_ratio)
             commodity = self.rng.choice(commodities, p=commodity_probs)
 
-            # Ferry arrival time, between 04:00 and 22:00
             vessel_arrival_hour = round(float(self.rng.uniform(4.0, 22.0)), 2)
 
             consignments.append({
@@ -97,32 +93,25 @@ class BaselineFIFODispatcher:
         is_gb = consignment["is_gb_origin"]
         commodity = consignment["commodity"]
 
-        # 1. Route: shortest road distance
         route_info = self.network.get_shortest_route(origin, destination, weight="distance_km")
         distance_km = route_info["total_distance_km"]
         driving_hours = route_info["total_driving_hours"]
         toll_eur = route_info["total_toll_eur"]
 
-        # 2. Gate queue. With no planning ahead, trucks often arrive while the ship is unloading.
-        # Lognormal wait with a median of about 0.8 h at Dublin and 0.4 h at Rosslare and Cork.
         if origin == "PORT_DUBLIN":
-            gate_wait_hours = float(self.rng.lognormal(mean=-0.2, sigma=0.5))  # median about 0.8 h
+            gate_wait_hours = float(self.rng.lognormal(mean=-0.2, sigma=0.5))
         else:
-            gate_wait_hours = float(self.rng.lognormal(mean=-0.9, sigma=0.4))  # median about 0.4 h
+            gate_wait_hours = float(self.rng.lognormal(mean=-0.9, sigma=0.4))
         gate_wait_hours = max(0.1, min(gate_wait_hours, 3.5))
 
-        # 3. Customs. EU loads clear almost at once.
-        # GB loads can be held for checks, and agrifood (SPS) loads are checked more often and for longer.
         customs_wait_hours = 0.05
         if is_gb:
             if commodity == "Agrifood / SPS Sensitive":
-                # 35% chance of a physical SPS check
                 if self.rng.random() < 0.35:
                     customs_wait_hours = float(self.rng.uniform(1.8, 5.0))
                 else:
                     customs_wait_hours = float(self.rng.uniform(0.4, 1.2))
             else:
-                # 15% chance of a document or customs hold
                 if self.rng.random() < 0.15:
                     customs_wait_hours = float(self.rng.uniform(1.0, 3.0))
                 else:
@@ -130,7 +119,6 @@ class BaselineFIFODispatcher:
 
         total_idle_waiting_hours = gate_wait_hours + customs_wait_hours
 
-        # 4. Fuel, CO2, cost and driving-rule checks
         trip_metrics = calculate_trip_metrics(
             distance_km=distance_km,
             driving_hours=driving_hours,
@@ -141,7 +129,6 @@ class BaselineFIFODispatcher:
             rules=self.rules
         )
 
-        # Tolls are added on top
         total_trip_cost = trip_metrics["total_operational_cost_eur"] + toll_eur
 
         result = {

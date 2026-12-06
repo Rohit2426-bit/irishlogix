@@ -1,7 +1,7 @@
 # IrishLogix: Coupling Port and Customs Delay Prediction with Carbon-Aware Route Optimisation for Post-Brexit Irish Freight
 
 **MSc in Data Analytics, Research Practicum (MSCDAD_A_JAN26I), National College of Ireland**
-**Student:** Rohitkumar Amritlal Jaiswal (x25119613)
+**Student:** Rohitkumar Amritlal Jaiswal (25119613)
 **Supervisor:** Dr. Athanasios Staikopoulos
 
 ## Overview

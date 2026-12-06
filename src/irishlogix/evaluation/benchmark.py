@@ -64,12 +64,10 @@ def planner_estimates(ctx: Context, cons: pd.DataFrame, day: pd.Timestamp) -> Di
     c1_p = [{c: float(ctx.c1_probs.loc[(day, p), f"p_{c}"]) for c in P.CLASSES} for p in cons["port"]]
     return {
         "Average delays": P.estimate_delays(cons, avg_clear, avg_p),
-        # Control for the C2 range planner: a conservative historical buffer (group 90th percentile), no machine learning.
         "Historical 90th percentile": P.estimate_delays(cons, avg_clear_q90, avg_p),
         "C1 only": P.estimate_delays(cons, avg_clear, c1_p),
         "C2 only": P.estimate_delays(cons, ml_clear, avg_p),
         "Coupled (C1+C2)": P.estimate_delays(cons, ml_clear, c1_p),
-        # Uses the upper end of the C2 range (90th percentile) to plan for slow clearances.
         "Coupled, C2 90th percentile": P.estimate_delays(cons, ml_clear_q90, c1_p),
         "Oracle": P.oracle_delays(cons),
     }

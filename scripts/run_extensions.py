@@ -38,7 +38,6 @@ def main():
     ctx = B.load_context()
     days100 = B.test_days(ctx, n=100)
 
-    # 1. C2 range planner on the main test days
     t0 = time.time()
     df = run(ctx, days100, ["Average delays", "Coupled (C1+C2)", "Coupled, C2 90th percentile", "Oracle"])
     df.to_csv(OUT / "c2_range_daily.csv", index=False)
@@ -48,7 +47,6 @@ def main():
     print(f"[1] C2 range planner done in {time.time() - t0:.0f}s")
     print(df.groupby("planner")[KPIS].mean().round(2))
 
-    # 2. Tight fleet on 200 days
     t0 = time.time()
     fleet = A.FLEET_SIZE
     A.FLEET_SIZE = 3
@@ -62,7 +60,6 @@ def main():
     print(f"[2] 3 trucks on 200 days done in {time.time() - t0:.0f}s")
     print(df.groupby("planner")[KPIS].mean().round(2))
 
-    # 3. Gate queue sensitivity
     t0 = time.time()
     base = copy.deepcopy(A.QUEUE_MEAN_HOURS)
     frames = []

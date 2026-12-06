@@ -9,7 +9,6 @@ import networkx as nx
 import pandas as pd
 from typing import Dict, List, Tuple, Any
 
-# Nodes with latitude, longitude and type (port or hub)
 NODES: Dict[str, Dict[str, Any]] = {
     "PORT_DUBLIN": {
         "name": "Dublin Port (Alexandra Quay / Ro-Ro)",
@@ -57,9 +56,7 @@ NODES: Dict[str, Dict[str, Any]] = {
     },
 }
 
-# Road links (both directions) with distance in km, truck speed in km/h, road type and toll
 EDGES: List[Tuple[str, str, Dict[str, Any]]] = [
-    # Dublin Port connections
     ("PORT_DUBLIN", "HUB_DUBLIN_M50", {
         "corridor": "Dublin Port Tunnel & M50", "distance_km": 18.5,
         "hgv_speed_kmh": 65.0, "road_type": "Motorway/Tunnel", "toll_eur": 10.0
@@ -69,7 +66,6 @@ EDGES: List[Tuple[str, str, Dict[str, Any]]] = [
         "hgv_speed_kmh": 85.0, "road_type": "Motorway", "toll_eur": 5.80
     }),
 
-    # Dublin Hub to Regional Hubs
     ("HUB_DUBLIN_M50", "HUB_ATHLONE", {
         "corridor": "M4 / M6 Westbound", "distance_km": 118.0,
         "hgv_speed_kmh": 88.0, "road_type": "Motorway", "toll_eur": 5.40
@@ -87,7 +83,6 @@ EDGES: List[Tuple[str, str, Dict[str, Any]]] = [
         "hgv_speed_kmh": 80.0, "road_type": "Motorway/National", "toll_eur": 3.40
     }),
 
-    # Athlone Crossroads
     ("HUB_ATHLONE", "HUB_GALWAY", {
         "corridor": "M6 West Corridor", "distance_km": 86.0,
         "hgv_speed_kmh": 88.0, "road_type": "Motorway", "toll_eur": 3.40
@@ -97,7 +92,6 @@ EDGES: List[Tuple[str, str, Dict[str, Any]]] = [
         "hgv_speed_kmh": 75.0, "road_type": "National Primary", "toll_eur": 0.0
     }),
 
-    # Cork & South/Southwest
     ("PORT_CORK", "HUB_CORK_INLAND", {
         "corridor": "N28 / Jack Lynch Tunnel", "distance_km": 16.0,
         "hgv_speed_kmh": 60.0, "road_type": "Dual Carriageway", "toll_eur": 0.0
@@ -115,7 +109,6 @@ EDGES: List[Tuple[str, str, Dict[str, Any]]] = [
         "hgv_speed_kmh": 75.0, "road_type": "National Primary", "toll_eur": 2.20
     }),
 
-    # Rosslare & Waterford Southeast connections
     ("PORT_ROSSLARE", "HUB_WATERFORD_INLAND", {
         "corridor": "N25 New Ross Bypass", "distance_km": 74.0,
         "hgv_speed_kmh": 78.0, "road_type": "National Primary/Bypass", "toll_eur": 2.20
@@ -143,7 +136,6 @@ class IrishFreightCorridorNetwork:
             self.graph.add_node(node_id, **attrs)
 
         for u, v, attrs in EDGES:
-            # Driving time with no traffic, in hours
             free_flow_hours = attrs["distance_km"] / attrs["hgv_speed_kmh"]
             attrs["free_flow_hours"] = round(free_flow_hours, 3)
             self.graph.add_edge(u, v, **attrs)

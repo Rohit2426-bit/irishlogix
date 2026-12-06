@@ -27,33 +27,27 @@ def calculate_trip_metrics(
     Returns:
         A dict with the trip figures.
     """
-    # Fuel
     driving_fuel_litres = distance_km * vehicle.driving_fuel_consumption_l_per_km
     idle_fuel_litres = idle_waiting_hours * vehicle.idle_fuel_consumption_l_per_hr
     total_fuel_litres = driving_fuel_litres + idle_fuel_litres
 
-    # CO2 in grams and kg
     total_carbon_emissions_g = total_fuel_litres * vehicle.diesel_emissions_factor_g_per_l
     total_carbon_emissions_kg = total_carbon_emissions_g / 1000.0
 
-    # Grams of CO2 per km
     carbon_intensity_g_per_km = (
         (total_carbon_emissions_g / distance_km) if distance_km > 0 else 0.0
     )
 
-    # Costs
     driver_wage_cost_eur = (driving_hours + idle_waiting_hours) * vehicle.driver_hourly_wage_eur
     vehicle_running_cost_eur = distance_km * vehicle.vehicle_operating_cost_per_km_eur
     fuel_cost_eur = total_fuel_litres * diesel_price_eur_per_litre
 
-    # ETS2 cost: kg of CO2 times the price per kg
     ets2_carbon_cost_eur = total_carbon_emissions_kg * (ets2_price_eur_per_tonne / 1000.0)
 
     total_operational_cost_eur = (
         driver_wage_cost_eur + vehicle_running_cost_eur + fuel_cost_eur + ets2_carbon_cost_eur
     )
 
-    # Driving-time rules (EC 561/2006)
     requires_mandatory_rest = driving_hours > rules.max_continuous_driving_hours
     rest_break_hours = rules.mandatory_break_duration_hours if requires_mandatory_rest else 0.0
     total_trip_elapsed_hours = driving_hours + idle_waiting_hours + rest_break_hours

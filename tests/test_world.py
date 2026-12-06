@@ -20,9 +20,9 @@ def port_days():
 
 def test_irish_holidays_2025():
     h = irish_public_holidays(2025)
-    assert date(2025, 4, 21) in h      # Easter Monday
-    assert date(2025, 2, 3) in h       # St Brigid's Day
-    assert date(2025, 10, 27) in h     # October bank holiday
+    assert date(2025, 4, 21) in h
+    assert date(2025, 2, 3) in h
+    assert date(2025, 10, 27) in h
 
 
 def test_congestion_classes_balanced_in_training(port_days):
@@ -49,4 +49,4 @@ def test_day_instance_reproducible(port_days):
     pd.testing.assert_frame_equal(a, b)
     assert len(a) == A.CONSIGNMENTS_PER_DAY
     c = day_instance(port_days, day, seed=5, check_scale=1.5)
-    assert (a["vessel_hour"] == c["vessel_hour"]).all()   # common random numbers across scenarios
+    assert (a["vessel_hour"] == c["vessel_hour"]).all()
